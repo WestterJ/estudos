@@ -1,0 +1,19 @@
+PLANEJADOR DE ESTUDOS V10.30 — NAVEGAÇÃO, SEMANA E DATAS
+
+Correções
+- A barra inferior não cobre mais o fim das páginas (o espaço agora é reservado no conteúdo principal).
+- O botão flutuante "+" foi removido no celular; "＋ Lançar" fica no centro da barra.
+- Menu lateral com botão Fechar (X); Esc e toque fora também fecham.
+- Datas Importantes: lista única por data, com as concluídas visíveis (riscadas).
+- Sincronização: as datas importantes agora são mescladas por id (um aparelho não apaga as datas do outro).
+
+Novidades
+- Barra inferior: Cronograma, Edital, ＋ Lançar, Estatísticas, Mais (Datas, Personalização, Configurações, tema).
+- Estatísticas: toque numa barra do gráfico semanal para ver o cartão da semana (horas por disciplina) e abrir os registros daquela semana. A tabela de detalhamento foi removida.
+- Cronograma: selo "+1h20 na semana" nas disciplinas; sugestões primeiro no celular, com botão para lançar; KPIs em faixa.
+- Cabeçalho compacto no celular; selo da nuvem mostra "há 2 dias" (âmbar após 24h).
+
+Como testar
+1. Estatísticas > toque numa barra do gráfico de sessões > veja o cartão da semana > "Ver registros desta semana".
+2. Datas Importantes: confira se as 4 datas aparecem; marque/desmarque uma e sincronize nos dois aparelhos.
+3. Role até o fim de cada tela no celular: o último conteúdo deve ficar acima da barra.

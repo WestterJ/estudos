@@ -1,0 +1,22 @@
+PLANEJADOR DE ESTUDOS V10.38 — PACOTE COMPLETO (V10.32 + V10.33 até V10.38)
+
+Este zip contém o app inteiro já com todas as evoluções. Para publicar, substitua tudo no GitHub por estes arquivos (mantenha as pastas).
+
+O que está incluído
+- V10.33  Módulo de usuários: só o administrador usa IA; aba Usuários para liberar/bloquear por pessoa.
+- V10.34  Nota por registro; "+ Lançar estudo desta disciplina" pré-preenchido; minutos sem -5/+5; uso da IA (consultas e tokens por modelo).
+- V10.35  Edições não voltam mais ao valor antigo após sincronizar com a nuvem.
+- V10.36  Botão de IA oculto também pelo HTML/JS (não depende do CSS em cache).
+- V10.37  Ícone do app na aba do navegador.
+- V10.38  Hora do estudo: sequência por data + hora em Últimos estudos, histórico, sugestões e revisões.
+
+SQL no Supabase (rode uma vez cada, nesta ordem, se ainda não rodou)
+1. schema_usuarios_v10_33.sql
+2. schema_ia_uso_v10_34.sql
+Sem o 1, ninguém vê a IA nem a aba Usuários (falha fechada).
+
+Pendente (opcional, recomendado)
+Na Edge Function dynamic-service, barrar quem não tem permissão com study_can_use_ai() (trecho no LEIA-ME-V10.33.txt) e, se quiser contagem à prova de adulteração, gravar o uso (study_ai_usage) lá dentro.
+
+Depois de publicar: Ctrl+Shift+R e confira "V10.38" no título. No celular, feche e reabra o app instalado.
+Detalhes por versão: LEIA-ME-V10.33.txt até LEIA-ME-V10.38.txt e ARQUITETURA.md.
