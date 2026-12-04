@@ -1,0 +1,13 @@
+V54 — Sugestões para elevar o score + tabela do Diário
+
+1) No formulário de registro, abaixo de "Por quê?", aparece "O que melhorar": até 3 sugestões simples
+   (ex.: "Peito de frango grelhado (120 g)  22 → ~53  [Adicionar]"). Priorizam o que você já come
+   ("você come com frequência"), depois o plano da nutricionista ("do plano"). "Adicionar" insere o item no
+   campo Alimentos e soma calorias/macros; o score é recalculado. Também sugere trocar fritura por cozido/assado
+   e mostra dicas (reduzir porção, trocar doce por fruta). Cada previsão considera só aquele item; "todos juntos" mostra a soma real.
+   Os cálculos do score continuam os mesmos da V53.
+2) Tabela do Diário no computador: colunas mais compactas e a coluna Ações fica fixa à direita (não corta mais).
+3) Nomes do catálogo do Cardápio mais naturais (Peito de frango grelhado, Whey isolado — scoop de 30 g etc.).
+
+Como publicar: substitua os arquivos no GitHub (mesmos caminhos), aguarde o Pages e recarregue 1x (o app limpa o cache sozinho).
+Sem SQL novo e sem mudança na Edge Function.
