@@ -203,3 +203,8 @@ Adiciona seis visualizações construídas localmente (sem bibliotecas externas)
 - Critério único de sequência em `js/02-sugestoes.js`: `getSessionSortInfo` (dia + relógio) → `getSessionsNewestFirst` (dia, depois hora, depois ordem de gravação), `getSessionTimestamp` (data + hora em ms), `getSessionTimeLabel` / `formatSessionWhen` (texto exibido). Registros antigos sem `time` usam a hora de gravação (`createdAt`) só se foi gravado no mesmo dia do estudo; sem hora conhecida, ficam antes dos que têm hora naquele dia e mostram apenas a data.
 - Usos: "Últimos estudos" e histórico (ordem e texto), sugestões (`lastTimestamp` = data + hora; `lastTime` aparece nos cartões e na "Próxima recomendação") e revisões (uma revisão só conta se for posterior ao último estudo em data + hora).
 - A hora é informada pelo usuário e não é validada contra a data (um estudo lançado depois pode ter hora anterior).
+
+
+## V10.39 — base comum
+- `css/tw.css`: classes do Tailwind usadas, **geradas** com `core/tools/tailwind` (`theme-extra-estudos.css`). Classe nova? Gere de novo e suba o `?v=`.
+- Base comum: `../core/css/tokens.css` e `components.css`; ajustes do menu no fim de `css/estilos.css`.

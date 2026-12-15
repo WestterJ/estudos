@@ -2,6 +2,12 @@
 
 Reúne os antigos arquivos LEIA-ME (mais recente primeiro). Novas versões: acrescentar no topo.
 
+## V10.39 — base comum (15/12/2026)
+- Menu lateral marinho da família de apps (westterj.github.io/core), item ativo marcado em dourado, cores e fonte comuns.
+- Tailwind sem CDN: as classes usadas estão em css/tw.css, gerado uma vez (abre mais rápido e funciona offline).
+- Tema escuro: selos de contagem ("Recentes", "0 registros") deixaram de aparecer brancos.
+- Nenhuma regra de dados, sincronização ou IA mudou.
+
 ## LEIA-ME-V10.38-COMPLETO
 
 ```text

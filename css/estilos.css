@@ -610,3 +610,19 @@ body:not(.is-admin) .admin-only{display:none!important}
 /* V10.38 — campo Hora no modal de edição do histórico */
 .session-edit-grid .span-2{grid-column:span 2}
 @media(max-width:760px){.session-edit-grid .span-2{grid-column:span 12}}
+
+/* ===== V10.39: base comum (westterj.github.io/core) — menu lateral marinho da família ===== */
+.app-sidebar, .dark .app-sidebar { background: var(--brand-bg) !important; border-right: 0 !important; color: #dbe6f3; }
+.app-sidebar .tab-btn { background: transparent !important; color: #dbe6f3 !important; font-weight: 500 !important; box-shadow: none !important; border: 0 !important; }
+.app-sidebar .tab-btn:hover { background: rgba(255,255,255,.08) !important; color: #fff !important; }
+.app-sidebar .tab-btn.active-tab, .dark .app-sidebar .tab-btn.active-tab { background: rgba(255,255,255,.12) !important; color: #fff !important; box-shadow: inset 3px 0 0 var(--brand-stripe) !important; }
+.app-sidebar .sidebar-label { color: rgba(255,255,255,.55); }
+.app-sidebar .sidebar-select, .dark .app-sidebar .sidebar-select { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.18); color: #fff; }
+.app-sidebar .sidebar-select option { color: #142233; }
+.app-sidebar .sidebar-icon-btn, .app-sidebar .sidebar-foot-btn, .dark .app-sidebar .sidebar-foot-btn, .dark .app-sidebar .sidebar-icon-btn { border-color: rgba(255,255,255,.15); color: rgba(255,255,255,.75); }
+.app-sidebar .sidebar-foot-btn:hover, .dark .app-sidebar .sidebar-foot-btn:hover { background: rgba(255,255,255,.08); color: #fff; }
+.app-sidebar .sidebar-divider, .dark .app-sidebar .sidebar-divider { background: rgba(255,255,255,.1); }
+.app-sidebar .sidebar-mobile-head { color: #fff; }
+.app-sidebar .sidebar-close-btn { color: #fff; }
+.app-sidebar #contest-selector { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.18); color: #fff; }
+.dark .activity-count { background: rgba(59,130,246,.18); color: #93c5fd; }
