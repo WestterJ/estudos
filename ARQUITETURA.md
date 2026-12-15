@@ -208,3 +208,6 @@ Adiciona seis visualizações construídas localmente (sem bibliotecas externas)
 ## V10.39 — base comum
 - `css/tw.css`: classes do Tailwind usadas, **geradas** com `core/tools/tailwind` (`theme-extra-estudos.css`). Classe nova? Gere de novo e suba o `?v=`.
 - Base comum: `../core/css/tokens.css` e `components.css`; ajustes do menu no fim de `css/estilos.css`.
+
+## Backend
+Os scripts SQL e a função de IA ficam no repositório privado `nutri-apps-backend` (pasta `supabase/`). Mudanças no banco: nova migração lá.
