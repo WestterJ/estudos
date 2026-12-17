@@ -273,7 +273,7 @@
   window.signOutSupabase = async function() {
     const uid=(sbUser&&sbUser.id)||localStorage.getItem('tce_current_auth_uid');
     if(uid) saveUserSnapshot(uid);
-    try { if(sbClient) await sbClient.auth.signOut(); } catch(e) { console.warn(e); }
+    try { if(sbClient) await sbClient.auth.signOut({scope:'local'}); } catch(e) { console.warn(e); }
     lockAfterSignOut();
   };
 

@@ -483,7 +483,7 @@
         }
 
         async function signOutSupabase() {
-            if (sbClient) await sbClient.auth.signOut();
+            if (sbClient) await sbClient.auth.signOut({scope:'local'});
             sbUser = null;
             updateCloudStatus('Sessão encerrada; dados locais preservados');
         }
