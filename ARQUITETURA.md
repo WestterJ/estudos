@@ -1,4 +1,4 @@
-# Arquitetura — Planejador de Estudos V10.38
+# Arquitetura — Planejador de Estudos V10.44
 
 O app é uma página estática (GitHub Pages) + Supabase. Não há build nem bundler: o `index.html` carrega arquivos JS comuns, na ordem abaixo.
 
@@ -33,13 +33,14 @@ Os scripts são clássicos (não `type="module"`) e **compartilham o mesmo escop
 | 7 | `js/06-edital.js` | Aba **Edital Verticalizado**: filtros e renderização. |
 | 8 | `js/07-concursos.js` | Concursos (criar/trocar, `contests`, `activeContest`), prioridades, disciplinas, pesos e personalização. |
 | 9 | `js/08-importacao-ia.js` | Cadastro manual do edital, importação por planilha/PDF e análise do edital por IA (Edge Function). |
-| 10 | `js/09-sincronizacao.js` | Supabase: login, mesclagem por ID entre aparelhos, sincronização e salvamento na nuvem. |
-| 11 | `js/10-dados-backup.js` | `saveData`, cabeçalho do concurso, configurações do Supabase, reset e backup (exportar/importar). |
+| 10 | `js/09-sincronizacao.js` | Supabase: conexão, mesclagem por ID entre aparelhos, sincronização, `saveData` e salvamento na nuvem. Entrar/criar conta/sair ficam em `auth.js`. |
+| 10b | `js/09a-restauracao.js` | Versões guardadas na nuvem (backup automático) e restauração com a marca `restauradoEm` (ver seção "Dados e sincronização"). |
+| 11 | `js/10-dados-backup.js` | Cabeçalho do concurso, configurações do Supabase, reset e backup (exportar/importar). |
 | 12 | `js/11-datas-anotacoes.js` | Modal de anotações e **Datas Importantes** (checklist por concurso). |
 | 13 | `js/12-estatisticas.js` | Menu **Estatísticas**, totais gerais e semanais agrupados por prioridade e disciplina. |
 | 13b | `js/12b-usuarios.js` | **Usuários e permissão de IA** (`window.StudyUsers`): consulta `study_my_access`, mostra/oculta os botões de IA e a aba Usuários (só administrador). Carrega antes de `13-iniciar.js`. |
 | 14 | `js/13-iniciar.js` | Chamadas finais que montam a tela. **Deve ser o último arquivo de lógica** antes de `auth.js`. |
-| 15 | `js/auth.js` | Tela de login, cadastro, recuperação de senha, Google OAuth e botão de instalar o PWA (função autocontida, sem globais). |
+| 15 | `js/auth.js` | Tela de login, cadastro, recuperação de senha, Google OAuth, sair e cópia dos dados por conta (troca de conta). Também atende os botões do cartão de Configurações (`window.signInSupabase`, `signUpSupabase`, `signInWithGoogleSupabase`, `signOutSupabase`). |
 | 16 | `js/pwa.js` | Registro do service worker. |
 
 ## Funções principais por arquivo
@@ -66,6 +67,22 @@ Os scripts são clássicos (não `type="module"`) e **compartilham o mesmo escop
 
 **`11-datas-anotacoes.js`** (12 funções): `openModal`, `closeModal`, `saveModalNote`, `getImportantDates`, `saveImportantDates`, `dayDiffFromToday`, `fmtBRDateISO`, `daysChip`, `dateRowHtml`, `renderImportantDates`, `addImportantDate`, `renderDashboard`
 
+## Dados e sincronização (V10.44)
+
+**Na nuvem:** uma linha por usuário em `study_planner_data` (coluna `data`, JSON). Contém `contests`, `activeContest`, `deletedContests`, `contestSnapshots` (um bloco por concurso com `masterEditalData`, `userProgress`, `studySessions`, configurações e `deleted`) e, por compatibilidade, uma cópia do concurso ativo no nível principal. `restauradoEm` marca a última restauração.
+
+**No aparelho:** concurso ativo em `tce_go_pro_data`, `tce_go_pro_sessions` e `tce_master_edital`; cada concurso em `tce_contest_data_<id>`; configurações em `tce_<id>_*`; cópia por conta em `tce_user_snapshot_<uid>` (feita por `auth.js`). Tudo com prefixo `tce_` vai para a cópia por conta.
+
+**Fluxo:**
+- `saveData()` grava no aparelho e agenda `syncLatestChangesToCloud()` (1,2 s). Se o navegador ficar sem espaço, `avisarSemEspaco()` avisa uma vez; a nuvem continua sendo gravada a partir da memória.
+- `upsertCloudPayloadSafely()` lê a nuvem, soma registro por registro (com as exclusões registradas) e grava. Nunca grava sem conseguir ler antes.
+- `syncSupabase('download')` lê e soma sem apagar o que é só local.
+- Na abertura, `syncInitialStateAutomatically()` escolhe baixar ou enviar pelo horário.
+- A cada 30 s, ao voltar para a aba e ao focar a janela, `refreshCloudTimestampFromServer()` consulta o horário da nuvem; se for mais novo que o conhecido, baixa e soma, exceto se houver gravação pendente, campo em edição ou janela aberta (tenta no ciclo seguinte).
+- **Restauração:** `dados_versoes_restaurar` + `restauradoEm`. Quando a nuvem tem uma marca mais nova que `tce_restaurado_em`, o aparelho troca seus dados pelos da nuvem (`adotarPayloadRestaurado`) em vez de somar. As duas checagens ficam em `upsertCloudPayloadSafely` e no download.
+
+**Backup automático:** gatilho no banco grava em `dados_versoes` (a cada 6 h e quando os dados encolhem mais da metade; 30 dias).
+
 ## Onde mexer em cada pedido
 
 | Quero mudar… | Arquivo |
@@ -78,7 +95,9 @@ Os scripts são clássicos (não `type="module"`) e **compartilham o mesmo escop
 | Edital, importação, IA | `js/06-edital.js`, `js/08-importacao-ia.js` |
 | Quem pode usar IA / aba Usuários | `js/12b-usuarios.js` + `schema_usuarios_v10_33.sql` |
 | Concursos, prioridades, disciplinas | `js/07-concursos.js` |
-| Sincronização, login, mesclagem | `js/09-sincronizacao.js`, `js/auth.js` |
+| Sincronização, mesclagem | `js/09-sincronizacao.js` |
+| Login, cadastro, sair, troca de conta | `js/auth.js` |
+| Versões guardadas / restaurar | `js/09a-restauracao.js` |
 | Backup (exportar/importar) | `js/10-dados-backup.js` |
 | Aparência | `css/estilos.css` |
 
@@ -87,7 +106,8 @@ Os scripts são clássicos (não `type="module"`) e **compartilham o mesmo escop
 1. Mude `window.APP_VERSION` em `js/00-config.js`.
 2. Mude `CACHE_NAME` em `service-worker.js` (senão os aparelhos continuam com o cache antigo).
 3. Se criar um arquivo novo, inclua-o em `index.html` (na ordem certa) **e** em `APP_SHELL` no `service-worker.js`.
-4. Em correções pontuais, basta enviar só os arquivos alterados.
+4. Mude o `?v=` do `tw.css` e do `estilos.css` no `index.html` e registre a versão no `CHANGELOG.md`.
+5. Rode `node core/tools/verificar/verificar.mjs estudos core` (a verificação também roda no GitHub a cada envio).
 
 
 ## V10.11 — gerenciamento de concursos e identidade visual

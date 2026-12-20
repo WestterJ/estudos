@@ -1,5 +1,11 @@
 # Planejador de Estudos — histórico de versões
 
+## V10.44 — 20/12/2026
+- Com o app aberto, os lançamentos feitos em outro aparelho passam a aparecer sozinhos (a cada 30 s ou ao voltar para o app). Antes só o horário "Nuvem · agora" era atualizado. A atualização espera se você estiver digitando ou com uma janela aberta.
+- Se o navegador ficar sem espaço, o app avisa (antes o salvamento falhava sem aviso) e continua enviando à nuvem.
+- Removido código de login duplicado que nunca era usado (o de Configurações já usava o da tela de login).
+- Documento de arquitetura atualizado (dados, sincronização e restauração).
+
 ## V10.43 — 20/12/2026
 - Configurações > Backup e arquivos: novo botão "Versões guardadas na nuvem". Mostra as cópias automáticas (a cada 6 h e antes de reduções grandes) com a contagem de tópicos e sessões do concurso ativo, e permite restaurar uma delas.
 - A versão restaurada leva uma marca de restauração: os outros aparelhos trocam seus dados por ela em vez de somar, para que a versão antiga não seja completada de novo.

@@ -38,7 +38,7 @@
 
         function buildCurrentCloudPayload(timestamp=new Date().toISOString()) {
             const activeSnapshot={contestName:contests[activeContest]?.name||activeContest,masterEditalData,userProgress,studySessions,prioritySettings:getPrioritySettings(),disciplineSettings:getDisciplineSettings(),suggestionMode:getSuggestionMode(),deleted:getTombstones(activeContest),_snapshotUpdatedAt:timestamp};
-            localStorage.setItem('tce_contest_data_'+activeContest,JSON.stringify(activeSnapshot));
+            try{localStorage.setItem('tce_contest_data_'+activeContest,JSON.stringify(activeSnapshot));}catch(e){avisarSemEspaco(e);}
             return {userProgress,studySessions,masterEditalData,activeContest,contests:{...contests},deletedContests:getDeletedContestMap(),prioritySettings:getPrioritySettings(),disciplineSettings:getDisciplineSettings(),suggestionMode:getSuggestionMode(),contestSnapshots:collectContestSnapshots()};
         }
 
@@ -435,63 +435,7 @@
             document.getElementById('sb-url').value=url;document.getElementById('sb-key').value=key;
             initializeSupabase();
         }
-        async function signInWithGoogleSupabase(){
-            if(location.protocol==='file:') return showCustomDialog('O Google OAuth precisa de um endereço web','Abra o Planejador em um endereço HTTPS (site hospedado) ou em localhost e cadastre esse endereço em Supabase → Authentication → URL Configuration. Um arquivo HTML aberto diretamente do computador não é um endereço de retorno OAuth válido.');
-            if(!initializeSupabase())return showCustomDialog('Configure a conexão','Informe a URL e chave pública do projeto Supabase e clique em Salvar conexão.');
-            const redirectTo=window.location.origin+window.location.pathname;
-            const {error}=await sbClient.auth.signInWithOAuth({provider:'google',options:{redirectTo}});
-            if(error)showCustomDialog('Não foi possível iniciar o Google OAuth',error.message+' Confira se o provedor Google está habilitado em Authentication → Sign In / Providers e se esta URL está na lista de Redirect URLs.');
-        }
-
-        async function signInSupabase() {
-            const url=(document.getElementById('sb-url').value||'').trim().replace(/\/$/,'');
-            const key=(document.getElementById('sb-key').value||'').trim();
-            if (!url || !key) return showCustomDialog('Configuração necessária', 'Informe a URL do projeto e a chave pública.');
-            if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) return showCustomDialog('URL inválida', 'Use a URL base do projeto, como https://seu-projeto.supabase.co.');
-            saveSupabaseSettingsQuietly(url,key);
-            if (!initializeSupabase()) return showCustomDialog('Configuração necessária', 'Não foi possível iniciar o cliente Supabase. Confira a URL e a chave pública.');
-            const email = document.getElementById('sb-email').value.trim();
-            const password = document.getElementById('sb-password').value;
-            if (!email || !password) return showCustomDialog('Dados necessários', 'Informe e-mail e senha.');
-            localStorage.setItem('tce_sb_email',email);
-            updateCloudStatus('Conectando...');
-            const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
-            if (error) {
-                updateCloudStatus('Falha no login');
-                return showCustomDialog('Não foi possível entrar', error.message);
-            }
-            sbUser = data.user;
-            updateCloudStatus('Conectado: ' + email);
-            await resolveInitialCloudSync();
-        }
-
-        async function signUpSupabase() {
-            const url=(document.getElementById('sb-url').value||'').trim().replace(/\/$/,'');
-            const key=(document.getElementById('sb-key').value||'').trim();
-            if (!url || !key) return showCustomDialog('Configuração necessária', 'Informe a URL do projeto e a chave pública.');
-            if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) return showCustomDialog('URL inválida', 'Use a URL base do projeto, como https://seu-projeto.supabase.co.');
-            saveSupabaseSettingsQuietly(url,key);
-            if (!initializeSupabase()) return showCustomDialog('Configuração necessária', 'Não foi possível iniciar o cliente Supabase. Confira a URL e a chave pública.');
-            const email = document.getElementById('sb-email').value.trim();
-            const password = document.getElementById('sb-password').value;
-            if (!email || password.length < 8) return showCustomDialog('Dados necessários', 'Informe o e-mail e uma senha com pelo menos 8 caracteres.');
-            localStorage.setItem('tce_sb_email',email);
-            const { data, error } = await sbClient.auth.signUp({ email, password });
-            if (error) return showCustomDialog('Erro ao criar conta', error.message);
-            if (data.session) {
-                sbUser = data.user;
-                updateCloudStatus('Conta criada e conectada');
-                await resolveInitialCloudSync();
-            } else {
-                showCustomDialog('Verifique seu e-mail', 'A conta foi solicitada. Confirme o e-mail se a verificação estiver habilitada e depois entre.');
-            }
-        }
-
-        async function signOutSupabase() {
-            if (sbClient) await sbClient.auth.signOut({scope:'local'});
-            sbUser = null;
-            updateCloudStatus('Sessão encerrada; dados locais preservados');
-        }
+        // Entrar, criar conta, Google e sair ficam em auth.js (window.signInSupabase etc.), que serve a tela de login e o cartão de Configurações.
 
         async function resolveInitialCloudSync() {
             const { data, error } = await sbClient.from(SB_TABLE).select('data, updated_at').eq('user_id', sbUser.id).maybeSingle();
@@ -519,12 +463,27 @@
                 const {data,error}=await sbClient.from(SB_TABLE).select('updated_at').eq('user_id',sbUser.id).maybeSingle();
                 if(error) throw error;
                 if(data && data.updated_at) {
+                    // V10.44: se a nuvem mudou desde a última leitura/gravação deste aparelho, outro aparelho lançou algo:
+                    // baixa e soma (sem apagar nada local). Antes só o horário era atualizado e os dados ficavam velhos.
+                    const keys=storageStatusKeys();
+                    const conhecido=Date.parse((keys.cloud&&localStorage.getItem(keys.cloud))||'')||0;
+                    if((Date.parse(data.updated_at)||0)>conhecido){
+                        if(cloudSaveTimer||cloudSaveInFlight||usuarioEditandoAgora()) return; // tenta de novo no próximo ciclo
+                        await syncSupabase('download',true,false);
+                        return;
+                    }
                     recordCloudSave(data.updated_at);
                     updateCloudStatus('Conectado à nuvem');
                 }
             } catch(error) {
                 console.warn('Não foi possível atualizar o horário confirmado da nuvem:',error);
             }
+        }
+        // Não atualiza a tela por baixo de quem está digitando ou com uma janela aberta.
+        function usuarioEditandoAgora(){
+            const el=document.activeElement;
+            if(el&&el.matches&&el.matches('input:not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable="true"]')) return true;
+            return [...document.querySelectorAll('[role="dialog"],#custom-modal,#session-edit-modal,.c-modal')].some(d=>d.offsetParent!==null&&!d.classList.contains('hidden'));
         }
         function startCloudTimestampPolling() {
             if(cloudStatusPollTimer) clearInterval(cloudStatusPollTimer);
@@ -657,6 +616,7 @@
             if(cloudSaveInFlight){cloudSaveQueued=true;return;}
             cloudSaveInFlight=true;
             const uid=sbUser.id;
+            let semEspacoLocal=false;
             try{
                 do{
                     cloudSaveQueued=false;
@@ -666,9 +626,9 @@
                     if(!sbUser||sbUser.id!==uid){cloudSaveQueued=false;return;}
                     recordCloudSave(syncResult.savedAt);
                     if(dataRevision!==revisionAtRequest) cloudSaveQueued=true;
-                    else if(!syncResult.restaurado) adoptMergedCloudPayloadLocally(syncResult.mergedPayload);
+                    else if(!syncResult.restaurado){try{adoptMergedCloudPayloadLocally(syncResult.mergedPayload);}catch(e){if(e&&(e.name==='QuotaExceededError'||e.code===22)){avisarSemEspaco(e);semEspacoLocal=true;}else throw e;}}
                 }while(cloudSaveQueued&&sbUser&&sbUser.id===uid);
-                if(sbUser&&sbUser.id===uid)updateCloudStatus('Sincronizado com a nuvem');
+                if(sbUser&&sbUser.id===uid)updateCloudStatus(semEspacoLocal?'Enviado à nuvem; sem espaço neste aparelho':'Sincronizado com a nuvem');
             }catch(error){
                 console.warn('Falha na sincronização automática:',error);
                 updateCloudStatus('Falha na sincronização automática; dados locais preservados');
@@ -677,18 +637,33 @@
                 if(cloudSaveQueued&&sbUser&&sbUser.id===uid){cloudSaveQueued=false;scheduleCloudAutoSave();}else if(!sbUser||sbUser.id!==uid){cloudSaveQueued=false;}
             }
         }
+        // V10.44: o navegador tem limite de espaço (cerca de 5 MB). Sem este aviso, o salvamento falhava em silêncio.
+        let avisoSemEspacoMostrado=false;
+        function avisarSemEspaco(err){
+            console.warn('Falha ao salvar neste aparelho:',err);
+            if(avisoSemEspacoMostrado) return; avisoSemEspacoMostrado=true;
+            const cheio=err&&(err.name==='QuotaExceededError'||err.code===22||/quota/i.test(String(err.message||'')));
+            showCustomDialog(cheio?'Sem espaço neste aparelho':'Não foi possível salvar neste aparelho',
+                (cheio?'O navegador não tem mais espaço para guardar os dados do Planejador. ':'O navegador recusou gravar os dados. ')+
+                (sbUser?'Seus lançamentos continuam sendo enviados à nuvem. ':'Entre na sua conta para guardar os lançamentos na nuvem. ')+
+                'Exporte um backup em Configurações > Backup e arquivos e, se puder, exclua concursos que não usa mais.','fa-solid fa-triangle-exclamation');
+        }
         function saveData() {
             stampChangedRecords();
             const savedAtLocal=new Date().toISOString();
-            localStorage.setItem('tce_go_pro_data',JSON.stringify(userProgress));
-            localStorage.setItem('tce_go_pro_sessions',JSON.stringify(studySessions));
-            localStorage.setItem('tce_master_edital',JSON.stringify(masterEditalData));
-            localStorage.setItem('tce_contests',JSON.stringify(contests));
-            localStorage.setItem('tce_active_contest',activeContest);
-            localStorage.setItem('tce_contest_data_'+activeContest,JSON.stringify(buildCurrentSnapshotForStorage(savedAtLocal)));
-            recordLocalSave();
+            let salvouLocal=true;
+            try{
+                localStorage.setItem('tce_go_pro_data',JSON.stringify(userProgress));
+                localStorage.setItem('tce_go_pro_sessions',JSON.stringify(studySessions));
+                localStorage.setItem('tce_master_edital',JSON.stringify(masterEditalData));
+                localStorage.setItem('tce_contests',JSON.stringify(contests));
+                localStorage.setItem('tce_active_contest',activeContest);
+                localStorage.setItem('tce_contest_data_'+activeContest,JSON.stringify(buildCurrentSnapshotForStorage(savedAtLocal)));
+                recordLocalSave();
+            }catch(e){salvouLocal=false;avisarSemEspaco(e);}
             dataRevision++;
-            updateCloudStatus('Salvamento local realizado');
-            scheduleCloudAutoSave();
+            updateCloudStatus(salvouLocal?'Salvamento local realizado':'Não foi possível salvar neste aparelho');
+            scheduleCloudAutoSave(); // a nuvem é gravada a partir da memória, então o lançamento não se perde se houver conexão
+
         }
 
