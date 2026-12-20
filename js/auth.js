@@ -202,7 +202,7 @@
     try {
       const c=await ensureClient(); const email=$('auth-email').value.trim(); const password=$('auth-password').value;
       if(!email || !password) throw new Error('Informe e-mail e senha para criar a conta.');
-      if(password.length<6) throw new Error('Use uma senha de pelo menos 6 caracteres.');
+      if(password.length<8) throw new Error('Use uma senha de pelo menos 8 caracteres.');
       const {data,error}=await c.auth.signUp({email,password,options:{emailRedirectTo:canonicalRedirectUrl()}}); if(error) throw error;
       if(data.session) { await activateSession(data.session,'signup'); message('Conta criada e acesso liberado.','success'); }
       else message('Cadastro iniciado. Confirme o e-mail recebido e depois entre por esta tela.','success');
@@ -256,7 +256,7 @@
     setBusy(true); manualAuthInProgress=true;
     try {
       const vals=getCredentials('settings');
-      if(!vals.email || vals.password.length<6) throw new Error('Informe e-mail e uma senha com pelo menos 6 caracteres.');
+      if(!vals.email || vals.password.length<8) throw new Error('Informe e-mail e uma senha com pelo menos 8 caracteres.');
       const {data,error}=await vals.client.auth.signUp({email:vals.email,password:vals.password,options:{emailRedirectTo:canonicalRedirectUrl()}}); if(error) throw error;
       if(data.session) await activateSession(data.session,'signup');
       else showCustomDialog('Verifique seu e-mail','O cadastro foi solicitado. Confirme o e-mail se a verificação estiver habilitada e depois entre.');

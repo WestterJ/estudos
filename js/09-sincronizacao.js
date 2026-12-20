@@ -469,7 +469,7 @@
             if (!initializeSupabase()) return showCustomDialog('Configuração necessária', 'Não foi possível iniciar o cliente Supabase. Confira a URL e a chave pública.');
             const email = document.getElementById('sb-email').value.trim();
             const password = document.getElementById('sb-password').value;
-            if (!email || password.length < 6) return showCustomDialog('Dados necessários', 'Informe o e-mail e uma senha com pelo menos 6 caracteres.');
+            if (!email || password.length < 8) return showCustomDialog('Dados necessários', 'Informe o e-mail e uma senha com pelo menos 8 caracteres.');
             localStorage.setItem('tce_sb_email',email);
             const { data, error } = await sbClient.auth.signUp({ email, password });
             if (error) return showCustomDialog('Erro ao criar conta', error.message);
