@@ -1,5 +1,12 @@
 # Planejador de Estudos — histórico de versões
 
+## V10.43 — 20/12/2026
+- Configurações > Backup e arquivos: novo botão "Versões guardadas na nuvem". Mostra as cópias automáticas (a cada 6 h e antes de reduções grandes) com a contagem de tópicos e sessões do concurso ativo, e permite restaurar uma delas.
+- A versão restaurada leva uma marca de restauração: os outros aparelhos trocam seus dados por ela em vez de somar, para que a versão antiga não seja completada de novo.
+- Restaurar guarda antes a versão atual, então dá para desfazer.
+- Tema escuro: os cartões (Configurações, Datas importantes, painel do edital, Personalização) ficavam brancos com texto claro. Agora têm fundo escuro.
+- Contraste AA em todas as abas, nos temas claro e escuro (textos cinza, rótulos do cadastro do edital, notas das Estatísticas, botão "Criar conta", indicador da nuvem).
+
 ## V10.42 — 20/12/2026
 - Senha nova com no mínimo 8 caracteres (cadastro e troca de senha). Quem já tem senha de 6 continua entrando normalmente.
 

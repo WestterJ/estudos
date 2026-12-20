@@ -63,7 +63,7 @@
             });
 
             if (Object.keys(grouped).length === 0) {
-                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Nenhum tópico encontrado com os filtros selecionados.</p>`;
+                container.innerHTML = `<p class="text-xs text-slate-500 text-center py-8">Nenhum tópico encontrado com os filtros selecionados.</p>`;
                 return;
             }
 

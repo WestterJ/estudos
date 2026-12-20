@@ -161,6 +161,9 @@
         .app-card{background:#fff;border:1px solid var(--app-border);border-radius:16px;box-shadow:0 1px 3px #0f172a0a}
         .section-heading{color:var(--app-navy)}
         .app-card label input,.app-card label select{color:#1b2733}
+        /* V10.43: os cartões não tinham versão escura (ficavam brancos com texto claro no tema escuro). */
+        .dark .app-card{background:#1e293b;border-color:#334155;box-shadow:none}
+        .dark .section-heading{color:#e2e8f0}
         .app-card summary{list-style:none}
         .app-card summary::-webkit-details-marker{display:none}
         .app-card summary::after{content:'⌄';margin-left:auto;color:#64748b}
@@ -212,7 +215,7 @@
 .stats-kpi-section-title{margin:0;color:#344861;font-size:13px;font-weight:850;letter-spacing:-.01em}
 .dark .stats-kpi-section-title{color:#e2e8f0}
 .stats-kpi-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
-.stats-kpi-section-head p{margin:0;color:#718096;font-size:11px}
+.stats-kpi-section-head p{margin:0;color:#5a697f;font-size:11px}
 .dark .stats-kpi-section-head p{color:#94a3b8}
 .stats-kpi-section > .stats-kpi-section-title{margin-bottom:10px}
 .stats-weekly-kpi-grid .stats-kpi{border-top:3px solid #dbeafe}
@@ -240,7 +243,7 @@
 .dark .stats-kpi-value{color:#f1f5f9}
 .stats-kpi p{margin-top:4px;color:#98a2b3;font-size:11px}
 .stats-table-card{min-width:0}
-.stats-search-wrap{display:flex;align-items:center;gap:8px;min-width:min(100%,245px);background:#f8fafc;color:#718096;border:1px solid #dce3ec;border-radius:10px;padding:0 11px}
+.stats-search-wrap{display:flex;align-items:center;gap:8px;min-width:min(100%,245px);background:#f8fafc;color:#5a697f;border:1px solid #dce3ec;border-radius:10px;padding:0 11px}
 .dark .stats-search-wrap{background:#0f172a;color:#94a3b8;border-color:#475569}
 .stats-search-wrap input{min-width:0;width:100%;border:0;outline:0;padding:10px 0;background:transparent;color:#334155;font-size:11px}
 .dark .stats-search-wrap input{color:#e2e8f0}
@@ -404,22 +407,22 @@
 /* V10.21 — gráficos reais na tela Estatísticas, sem dependências externas */
 .stats-charts-section{min-width:0;display:flex;flex-direction:column;gap:12px}
 .stats-charts-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.stats-charts-section-head p{margin:4px 0 0;color:#718096;font-size:12px;line-height:1.5}
+.stats-charts-section-head p{margin:4px 0 0;color:#5a697f;font-size:12px;line-height:1.5}
 .stats-charts-section-head strong{color:#405672;font-weight:800}
 .dark .stats-charts-section-head p,.dark .stats-charts-section-head strong{color:#cbd5e1}
-.stats-chart-period-note{font-size:11px;color:#7a8799}
+.stats-chart-period-note{font-size:11px;color:#5a697f}
 .dark .stats-chart-period-note{color:#94a3b8}
 .stats-charts-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;min-width:0}
 .stats-chart-card{grid-column:span 4;min-width:0;background:#fff;border:1px solid var(--app-border);border-radius:15px;padding:15px;box-shadow:0 2px 8px #142e4d05;overflow:hidden}
 .dark .stats-chart-card{background:#1e293b;border-color:#334155}
 .stats-chart-card header{margin-bottom:13px;min-width:0}
 .stats-chart-card h4{margin:0;font-size:13px;font-weight:850;line-height:1.4;color:#1e314b;letter-spacing:-.01em}
-.stats-chart-card header p{margin:4px 0 0;font-size:11px;line-height:1.45;color:#7b8798}
+.stats-chart-card header p{margin:4px 0 0;font-size:11px;line-height:1.45;color:#5a697f}
 .dark .stats-chart-card h4{color:#f1f5f9}
 .dark .stats-chart-card header p{color:#94a3b8}
 .stats-chart-content{min-width:0;min-height:210px}
 .stats-bar-chart,.stats-grouped-chart{min-width:0}
-.stats-chart-scroll-note{display:none;margin:-3px 0 7px;color:#7b8798;font-size:11px;line-height:1.35}
+.stats-chart-scroll-note{display:none;margin:-3px 0 7px;color:#5a697f;font-size:11px;line-height:1.35}
 .stats-bar-chart-viewport{width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding-bottom:4px;scrollbar-width:thin}
 .stats-bar-plot{position:relative;display:grid;grid-template-columns:repeat(var(--stats-bar-count),minmax(26px,1fr));gap:7px;min-width:500px;height:180px;padding:18px 4px 30px;background:repeating-linear-gradient(to top,transparent 0,transparent 37px,#e9eef5 38px,#e9eef5 39px);border-bottom:1px solid #cfd8e5;box-sizing:border-box}
 .dark .stats-bar-plot{background:repeating-linear-gradient(to top,transparent 0,transparent 37px,#334155 38px,#334155 39px);border-bottom-color:#475569}
@@ -458,7 +461,7 @@
 .dark .stats-donut::before{background:#1e293b}
 .stats-donut-center{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px}
 .stats-donut-center strong{font-size:17px;font-weight:900;letter-spacing:-.03em;color:#172b45}
-.stats-donut-center span{font-size:11px;color:#718096}
+.stats-donut-center span{font-size:11px;color:#5a697f}
 .dark .stats-donut-center strong{color:#f1f5f9}
 .dark .stats-donut-center span{color:#94a3b8}
 .stats-donut-legend{display:flex;flex-direction:column;gap:10px;min-width:0;max-width:210px}
@@ -466,10 +469,10 @@
 .stats-donut-legend-item>i{width:10px;height:10px;flex:0 0 auto;border-radius:50%;margin-top:4px}
 .stats-donut-legend-item>div{min-width:0;display:flex;flex-direction:column;gap:2px}
 .stats-donut-legend-item strong{font-size:11px;font-weight:750;line-height:1.35;color:#344861;overflow-wrap:anywhere}
-.stats-donut-legend-item span{font-size:11px;line-height:1.3;color:#718096}
+.stats-donut-legend-item span{font-size:11px;line-height:1.3;color:#5a697f}
 .dark .stats-donut-legend-item strong{color:#e2e8f0}
 .dark .stats-donut-legend-item span{color:#94a3b8}
-.stats-chart-empty{min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:20px;text-align:center;color:#8895a7;font-size:12px}
+.stats-chart-empty{min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:20px;text-align:center;color:#5a697f;font-size:12px}
 .stats-chart-empty i{font-size:22px;color:#a3afbf}
 .dark .stats-chart-empty{color:#94a3b8}
 @media(max-width:1100px){.stats-chart-card{grid-column:span 6}.stats-donut-layout{gap:12px}.stats-donut{flex-basis:126px;width:126px;height:126px}.stats-donut::before{inset:21px}}
@@ -636,3 +639,9 @@ body:not(.is-admin) .admin-only{display:none!important}
 .app-sidebar .sidebar-close-btn { color: #fff; }
 .app-sidebar #contest-selector { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.18); color: #fff; }
 .dark .activity-count { background: rgba(59,130,246,.18); color: #93c5fd; }
+
+/* V10.43 — contraste AA nas abas internas (antes só a tela de login tinha sido auditada). */
+html:not(.dark) .text-slate-500{color:#5a697f}
+.dark .text-slate-500:not([class*="dark:text-"]){color:#94a3b8}
+.dark .text-slate-600:not([class*="dark:text-"]){color:#cbd5e1}
+.dark .stats-kpi p,.dark .stats-week-empty,.dark .contest-manager-meta,.dark .sess-obs-line,.dark .sess-card-note-empty,.dark .user-info small,.dark .usage-kpi span,.dark .usage-kpi small,.dark .stats-charts-section-head p,.dark .stats-chart-period-note,.dark .stats-chart-card header p,.dark .stats-chart-scroll-note,.dark .stats-donut-center span,.dark .stats-donut-legend-item span,.dark .stats-chart-empty,.dark .stats-search-wrap,.dark .sidebar-label{color:#94a3b8}

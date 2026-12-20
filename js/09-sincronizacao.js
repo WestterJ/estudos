@@ -204,9 +204,14 @@
 
         async function upsertCloudPayloadSafely(localPayload, uid) {
             if(!sbClient || !uid) throw new Error('Sessão Supabase não disponível.');
-            const {data:remoteRow,error:readError}=await sbClient.from(SB_TABLE).select('data').eq('user_id',uid).maybeSingle();
+            const {data:remoteRow,error:readError}=await sbClient.from(SB_TABLE).select('data, updated_at').eq('user_id',uid).maybeSingle();
             if(readError) throw readError; // Nunca tenta gravar por cima se não conseguiu ler a cópia atual.
             const remotePayload=remoteRow && remoteRow.data && typeof remoteRow.data==='object'?remoteRow.data:{};
+            // V10.43: outro aparelho restaurou uma versão mais nova que a deste: adota a versão da nuvem em vez de somar.
+            if(restauracaoMaisNova(remotePayload)){adotarPayloadRestaurado(remotePayload);return {savedAt:(remoteRow&&remoteRow.updated_at)||new Date().toISOString(),mergedPayload:remotePayload,restaurado:true};}
+            // A marca da última restauração conhecida por este aparelho segue junto, para chegar aos outros aparelhos.
+            const marcaRestauro=marcaLocalRestauro();
+            if(marcaRestauro && !(String(remotePayload.restauradoEm||'')>=marcaRestauro)) localPayload={...localPayload,restauradoEm:marcaRestauro};
             const deletedContestMap=mergeDeletedContestMaps(remotePayload.deletedContests||{},localPayload.deletedContests||getDeletedContestMap());
             localPayload={...localPayload,deletedContests:deletedContestMap};
             const remoteContestIds=Object.keys((remotePayload.contests&&typeof remotePayload.contests==='object')?remotePayload.contests:{}).concat(Object.keys((remotePayload.contestSnapshots&&typeof remotePayload.contestSnapshots==='object')?remotePayload.contestSnapshots:{}));
@@ -542,6 +547,7 @@
                 try {
                     const payload=buildCurrentCloudPayload();
                     const syncResult=await upsertCloudPayloadSafely(payload,sbUser.id);
+                    if(syncResult.restaurado){recordCloudSave(syncResult.savedAt);updateCloudStatus('Versão restaurada aplicada');return showCustomDialog('Versão restaurada','Outro aparelho restaurou uma versão dos seus dados. Este aparelho passou a usar essa versão, e nada foi enviado.');}
                     adoptMergedCloudPayloadLocally(syncResult.mergedPayload);
                     recordCloudSave(syncResult.savedAt);updateCloudStatus('Sincronizado com a nuvem');
                     return showCustomDialog('Sincronização concluída','Os registros locais e remotos foram mesclados por item. Os lançamentos recebidos da nuvem também foram aplicados neste dispositivo.');
@@ -559,6 +565,14 @@
             if (!data || !data.data) {
                 if (silent) return false;
                 return showCustomDialog('Nuvem vazia', 'Não há dados salvos para esta conta.');
+            }
+            // V10.43: versão restaurada em outro aparelho: substitui os dados deste em vez de somar.
+            if (restauracaoMaisNova(data.data)) {
+                adotarPayloadRestaurado(data.data);
+                recordCloudSave(data.updated_at || new Date().toISOString());
+                updateCloudStatus('Versão restaurada aplicada');
+                if (!silent) showCustomDialog('Versão restaurada', 'Este aparelho recebeu a versão restaurada dos seus dados.');
+                return true;
             }
 
             // O download combina os mapas de concursos: o remoto vence para IDs presentes nos dois lados;
@@ -652,7 +666,7 @@
                     if(!sbUser||sbUser.id!==uid){cloudSaveQueued=false;return;}
                     recordCloudSave(syncResult.savedAt);
                     if(dataRevision!==revisionAtRequest) cloudSaveQueued=true;
-                    else adoptMergedCloudPayloadLocally(syncResult.mergedPayload);
+                    else if(!syncResult.restaurado) adoptMergedCloudPayloadLocally(syncResult.mergedPayload);
                 }while(cloudSaveQueued&&sbUser&&sbUser.id===uid);
                 if(sbUser&&sbUser.id===uid)updateCloudStatus('Sincronizado com a nuvem');
             }catch(error){
