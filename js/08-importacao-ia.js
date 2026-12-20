@@ -1,6 +1,20 @@
 // 08-importacao-ia.js — Cadastro manual do edital, importação por planilha e análise do edital por IA.
 // Planejador de Estudos V10.9 (ver ARQUITETURA.md). Scripts clássicos compartilham o escopo global: a ORDEM de carga em index.html importa.
+        // V10.41: as bibliotecas de PDF e de planilhas (~350 KB comprimidos) são baixadas só na primeira importação,
+        // e não mais na abertura do app.
+        const LIBS_IMPORTACAO={xlsx:['XLSX','https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'],pdf:['pdfjsLib','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js']};
+        const _libsCarregando={};
+        function carregarLib(nome){
+          const [glob,url]=LIBS_IMPORTACAO[nome];
+          if(window[glob])return Promise.resolve();
+          return _libsCarregando[nome]||(_libsCarregando[nome]=new Promise((ok,falha)=>{
+            const s=document.createElement('script');s.src=url;s.async=true;
+            s.onload=()=>ok();s.onerror=()=>{delete _libsCarregando[nome];s.remove();falha(new Error(nome==='pdf'?'Não foi possível baixar o leitor de PDF. Confira a conexão e tente de novo.':'Não foi possível baixar a biblioteca de planilhas. Confira a conexão e tente de novo.'));};
+            document.head.appendChild(s);
+          }));
+        }
         async function extractPdfText(file){
+          await carregarLib('pdf');
           if(!window.pdfjsLib)throw new Error('Leitor de PDF não carregado.');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
           const buf=await file.arrayBuffer(),pdf=await pdfjsLib.getDocument({data:buf}).promise;let out='';
           for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i);const c=await page.getTextContent();out+=c.items.map(x=>x.str).join(' ')+'\\n';if(out.length>90000)break;}return out;
@@ -99,7 +113,8 @@
           const grouped=new Map();matches.forEach(x=>{if(!grouped.has(x.discipline))grouped.set(x.discipline,[]);grouped.get(x.discipline).push(x);});
           listEl.innerHTML=[...grouped.entries()].map(([disc,items])=>`<details class="rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden"><summary class="cursor-pointer bg-slate-50 dark:bg-slate-900 px-3 py-3 text-sm font-bold text-slate-800 dark:text-slate-100">${escapeHtml(disc)} <span class="ml-1 text-xs font-normal text-slate-500">${items.length} itens</span></summary><div class="p-2 space-y-2">${items.map(x=>`<div class="rounded-lg border border-slate-200 dark:border-slate-700 p-3 flex flex-col sm:flex-row sm:items-center gap-2"><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-800 dark:text-slate-100">${escapeHtml(x.topic||'Tópico sem nome')}</div><div class="text-xs text-slate-600 dark:text-slate-300 mt-1">${escapeHtml(x.subtopic||'Sem subtópico cadastrado')}</div><div class="text-[10px] text-slate-500 mt-1">Prioridade: ${escapeHtml(getPriorityLabel(x.priority||'Amarela'))}${x.weight?' · Peso: '+escapeHtml(x.weight):''}</div></div><div class="flex gap-2 shrink-0"><button type="button" onclick="editSyllabusItem(${x._index})" class="rounded-md border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-800"><i class="fa-solid fa-pen mr-1"></i>Editar</button><button type="button" onclick="deleteSyllabusItem(${x._index})" class="rounded-md border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-800"><i class="fa-solid fa-trash mr-1"></i>Excluir</button></div></div>`).join('')}</div></details>`).join('');
         }
-        function downloadSyllabusTemplate(){
+        async function downloadSyllabusTemplate(){
+          try{await carregarLib('xlsx');}catch(e){return showCustomDialog('Modelo indisponível',e.message);}
           if(!window.XLSX)return showCustomDialog('Modelo indisponível','A biblioteca de planilhas não carregou. Confira sua conexão e tente novamente.');
           const rows=[
             ['Disciplina','Tópico','Subtópico','Prioridade','Peso edital','Horas estudadas','Questões resolvidas'],
@@ -131,6 +146,7 @@
             const name=file.name.toLowerCase();
             if(name.endsWith('.json')){const obj=JSON.parse(await file.text());rows=Array.isArray(obj)?obj:(obj.rows||obj.topics||obj.data||[]);}
             else{
+              await carregarLib('xlsx');
               if(!window.XLSX)throw new Error('A biblioteca Excel não carregou. Verifique a conexão e recarregue a página.');
               const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
               // Lê a primeira aba que contenha o cabeçalho Disciplina, ignorando uma aba de instruções, se houver.
@@ -223,6 +239,7 @@
               if(name.endsWith('.pdf')) text=await extractPdfText(f);
               else if(name.endsWith('.json')) text=JSON.stringify(JSON.parse(await f.text()),null,2);
               else {
+                await carregarLib('xlsx');
                 const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
                 text=wb.SheetNames.map(sheetName=>'ABA: '+sheetName+'\n'+XLSX.utils.sheet_to_csv(wb.Sheets[sheetName])).join('\n\n');
               }

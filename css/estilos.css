@@ -194,6 +194,16 @@
         #auth-gate .auth-message.error { background:#fef2f2; color:#991b1b; }
         #auth-gate .auth-message.success { background:#ecfdf5; color:#065f46; }
         @media (max-width:480px) { #auth-gate .auth-card { padding:1.1rem !important; } }
+        /* V10.41: tela de entrada legível no tema escuro (rótulos e botões secundários sumiam: contraste 1,4–1,9:1) */
+        .dark #auth-gate .auth-label { color:#cbd5e1; }
+        .dark #auth-gate .auth-field { background:#0f172a; color:#e2e8f0; border-color:#334155; }
+        .dark #auth-gate .auth-field::placeholder { color:#94a3b8; }
+        .dark #auth-gate #auth-signup { color:#6ee7b7; border-color:#10b981; }
+        .dark #auth-gate #auth-forgot { color:#e2e8f0; border-color:#475569; }
+        .dark #auth-gate #auth-signup:hover, .dark #auth-gate #auth-forgot:hover { background:#1e293b; }
+        .dark #auth-gate .auth-message { background:#1e293b; color:#cbd5e1; }
+        .dark #auth-gate .auth-message.error { background:#450a0a; color:#fecaca; }
+        .dark #auth-gate .auth-message.success { background:#052e16; color:#bbf7d0; }
 
 
 

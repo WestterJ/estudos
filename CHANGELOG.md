@@ -1,5 +1,9 @@
 # Planejador de Estudos — histórico de versões
 
+## V10.41 — 19/12/2026
+- Abertura mais leve: as bibliotecas de PDF e de planilhas (~350 KB comprimidos) são baixadas só na primeira importação.
+- Tela de entrada legível no tema escuro: rótulos, campos e os botões "Criar conta" e "Esqueci a senha" tinham contraste de 1,4 a 1,9:1.
+
 ## V10.40 — 17/12/2026
 - "Sair" desconecta só este navegador (scope local). Antes, sair derrubava a sessão em todos os aparelhos.
 - Trocar a senha continua desconectando todos os aparelhos, por segurança.
