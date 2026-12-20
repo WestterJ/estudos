@@ -1,0 +1,16 @@
+# Verificação automática a cada publicação: sintaxe, arquivos citados, lista offline,
+# versão do cache, chaves secretas e caixas do navegador. O verificador fica no repositório core.
+name: Verificação
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: app }
+      - uses: actions/checkout@v4
+        with: { repository: WestterJ/core, path: core }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Verificar
+        run: node core/tools/verificar/verificar.mjs app core
