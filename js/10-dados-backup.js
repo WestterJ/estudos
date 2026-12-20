@@ -55,7 +55,7 @@
                     activeContest,
                     contests:{...contests},
                     deletedContests:getDeletedContestMap(),
-                    contestSnapshots:collectContestSnapshots(),
+                    contestSnapshots:Object.fromEntries(Object.entries(collectContestSnapshots()).map(([id,s])=>[id,expandirSnapshot(s)])), // backup sempre no formato completo
                     // Mantidos para compatibilidade com leitores antigos, referem-se ao concurso ativo.
                     userProgress,
                     studySessions,
@@ -105,7 +105,7 @@
                     if(Array.isArray(parsed.studySessions)) studySessions=parsed.studySessions;
                 }
                 // Stamp the selected contest as current and persist all of the merged backup.
-                localStorage.setItem('tce_contest_data_'+activeContest,JSON.stringify(buildCurrentSnapshotForStorage(now)));
+                localStorage.setItem('tce_contest_data_'+activeContest,JSON.stringify(snapshotParaGravar(buildCurrentSnapshotForStorage(now))));
                 localStorage.setItem('tce_go_pro_data',JSON.stringify(userProgress));
                 localStorage.setItem('tce_go_pro_sessions',JSON.stringify(studySessions));
                 localStorage.setItem('tce_master_edital',JSON.stringify(masterEditalData));

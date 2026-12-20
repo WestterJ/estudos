@@ -93,7 +93,7 @@
     try { contests=JSON.parse(localStorage.getItem('tce_contests')||'{}')||{}; } catch(_) { contests={}; }
     activeContest=localStorage.getItem('tce_active_contest')||Object.keys(contests)[0]||DEFAULT_CONTEST_ID;
     if(!contests[activeContest]) contests[activeContest]={name:activeContest===DEFAULT_CONTEST_ID?DEFAULT_CONTEST_NAME:'Novo concurso',board:'',date:''};
-    let snapshot=null; try { snapshot=JSON.parse(localStorage.getItem('tce_contest_data_'+activeContest)||'null'); } catch(_) {}
+    let snapshot=null; try { snapshot=expandirSnapshot(JSON.parse(localStorage.getItem('tce_contest_data_'+activeContest)||'null')); } catch(_) {}
     if(snapshot && Array.isArray(snapshot.masterEditalData)) masterEditalData=snapshot.masterEditalData;
     else { try { masterEditalData=JSON.parse(localStorage.getItem('tce_master_edital'))||[]; } catch(_) {} }
     if(snapshot && Array.isArray(snapshot.userProgress)) userProgress=snapshot.userProgress;

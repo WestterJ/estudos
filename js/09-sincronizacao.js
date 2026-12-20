@@ -36,11 +36,17 @@
             return snapshots;
         }
 
+        // V10.46: identifica este aparelho na nuvem (código aleatório, versão do app e tipo de aparelho), sem dados pessoais.
+        function aparelhoAtual(){
+            let id=''; try{id=localStorage.getItem('tce_aparelho_id')||'';if(!id){id='ap-'+Math.random().toString(36).slice(2,10);localStorage.setItem('tce_aparelho_id',id);}}catch(_){id='ap-desconhecido';}
+            const ua=navigator.userAgent||'';const tipo=/Android/i.test(ua)?'Android':/iPhone|iPad/i.test(ua)?'iPhone/iPad':/Windows/i.test(ua)?'Windows':/Mac/i.test(ua)?'Mac':/Linux/i.test(ua)?'Linux':'Outro';
+            return {[id]:{versao:window.APP_VERSION||'',tipo,visto:new Date().toISOString()}};
+        }
         function buildCurrentCloudPayload(timestamp=new Date().toISOString()) {
             const activeSnapshot={contestName:contests[activeContest]?.name||activeContest,masterEditalData,userProgress,studySessions,prioritySettings:getPrioritySettings(),disciplineSettings:getDisciplineSettings(),suggestionMode:getSuggestionMode(),deleted:getTombstones(activeContest),_snapshotUpdatedAt:timestamp};
-            try{localStorage.setItem('tce_contest_data_'+activeContest,JSON.stringify(activeSnapshot));}catch(e){avisarSemEspaco(e);}
+            try{localStorage.setItem('tce_contest_data_'+activeContest,JSON.stringify(snapshotParaGravar(activeSnapshot)));}catch(e){avisarSemEspaco(e);}
             // V10.45: o concurso ativo vai só em contestSnapshots (antes também ia repetido no nível principal, dobrando o tamanho).
-            return {activeContest,contests:{...contests},deletedContests:getDeletedContestMap(),prioritySettings:getPrioritySettings(),disciplineSettings:getDisciplineSettings(),suggestionMode:getSuggestionMode(),contestSnapshots:collectContestSnapshots()};
+            return {aparelhos:aparelhoAtual(),activeContest,contests:{...contests},deletedContests:getDeletedContestMap(),prioritySettings:getPrioritySettings(),disciplineSettings:getDisciplineSettings(),suggestionMode:getSuggestionMode(),contestSnapshots:collectContestSnapshots()};
         }
 
         // Mescla registros por ID. Para anotações do mesmo tópico, preserva apenas o último texto salvo.
@@ -163,8 +169,8 @@
             return {...target,importantDates:mergeImportantDateLists(rd,ld,deleted),importantDatesDeleted:deleted};
         }
         function mergeContestSnapshot(remoteSnap, localSnap) {
-            const remote=(remoteSnap && typeof remoteSnap==='object')?remoteSnap:{};
-            const local=(localSnap && typeof localSnap==='object')?localSnap:{};
+            const remote=(remoteSnap && typeof remoteSnap==='object')?expandirSnapshot(remoteSnap):{};
+            const local=(localSnap && typeof localSnap==='object')?expandirSnapshot(localSnap):{};
             const remoteTime=Date.parse(remote._snapshotUpdatedAt||'')||0;
             const localTime=Date.parse(local._snapshotUpdatedAt||'')||0;
             const preferLocal=localTime>=remoteTime;
@@ -189,7 +195,7 @@
             const remoteSnapshots=(remotePayload && remotePayload.contestSnapshots && typeof remotePayload.contestSnapshots==='object')?remotePayload.contestSnapshots:{};
             const localSnapshots=(localPayload && localPayload.contestSnapshots && typeof localPayload.contestSnapshots==='object')?localPayload.contestSnapshots:{};
             const merged={};
-            Object.entries(remoteSnapshots).forEach(([id,snap])=>{if(!deletedMap[id])merged[id]=snap;});
+            Object.entries(remoteSnapshots).forEach(([id,snap])=>{if(!deletedMap[id])merged[id]=expandirSnapshot(snap);});
             // Compatibilidade com versões antigas que só guardavam o concurso ativo no nível principal.
             const remoteActive=remotePayload && remotePayload.activeContest;
             if(remoteActive && !deletedMap[remoteActive] && !merged[remoteActive] && (Array.isArray(remotePayload.masterEditalData)||Array.isArray(remotePayload.userProgress))) {
@@ -198,7 +204,7 @@
             Object.entries(localSnapshots).forEach(([id,localSnap])=>{
                 if(deletedMap[id]||!localSnap || typeof localSnap!=='object') return;
                 const remoteSnap=merged[id];
-                merged[id]=remoteSnap ? (preferRemote ? remoteSnap : mergeContestSnapshot(remoteSnap,localSnap)) : localSnap;
+                merged[id]=remoteSnap ? (preferRemote ? remoteSnap : mergeContestSnapshot(remoteSnap,localSnap)) : expandirSnapshot(localSnap);
             });
             return merged;
         }
@@ -250,6 +256,9 @@
             // é removida (versões até a V10.44 ainda a gravam; ela some na próxima gravação de um aparelho atualizado).
             // As configurações (pequenas) continuam no nível principal por compatibilidade.
             delete mergedPayload.userProgress; delete mergedPayload.studySessions; delete mergedPayload.masterEditalData;
+            // V10.46: versão de cada aparelho (para saber quando todos já leem o formato compacto) e gravação compacta (V10.47).
+            mergedPayload.aparelhos={...(remotePayload.aparelhos&&typeof remotePayload.aparelhos==='object'?remotePayload.aparelhos:{}),...(localPayload.aparelhos||{})};
+            if(ESCRITA_COMPACTA) Object.keys(mergedSnapshots).forEach(id=>{mergedSnapshots[id]=compactarSnapshot(mergedSnapshots[id]);});
             const activeMerged=mergedSnapshots[resolvedActive];
             if(activeMerged) Object.assign(mergedPayload,{prioritySettings:activeMerged.prioritySettings||{},disciplineSettings:activeMerged.disciplineSettings||{},suggestionMode:activeMerged.suggestionMode||'priority_progress'});
             const savedAt=new Date().toISOString();
@@ -262,7 +271,7 @@
             const deletedMap=getDeletedContestMap();
             Object.entries(snapshotMap||{}).forEach(([id,snapshot])=>{
                 if(deletedMap[id]||!snapshot || typeof snapshot!=='object') return;
-                localStorage.setItem('tce_contest_data_'+id,JSON.stringify(snapshot));
+                localStorage.setItem('tce_contest_data_'+id,JSON.stringify(snapshotParaGravar(snapshot)));
                 if(snapshot.prioritySettings) localStorage.setItem('tce_'+id+'_priority_settings',JSON.stringify(snapshot.prioritySettings));
                 if(snapshot.disciplineSettings) localStorage.setItem('tce_'+id+'_discipline_settings',JSON.stringify(snapshot.disciplineSettings));
                 if(snapshot.suggestionMode) localStorage.setItem('tce_'+id+'_suggestion_mode',snapshot.suggestionMode);
@@ -569,7 +578,7 @@
                 if(Array.isArray(data.data.userProgress))userProgress=data.data.userProgress;
                 if(Array.isArray(data.data.studySessions))studySessions=data.data.studySessions;
             } else { masterEditalData=[];userProgress=[];studySessions=[]; }
-            localStorage.setItem('tce_contest_data_'+activeContest,JSON.stringify({...buildCurrentSnapshotForStorage(),_snapshotUpdatedAt:activeSnapshot?._snapshotUpdatedAt||new Date().toISOString()}));
+            localStorage.setItem('tce_contest_data_'+activeContest,JSON.stringify(snapshotParaGravar({...buildCurrentSnapshotForStorage(),_snapshotUpdatedAt:activeSnapshot?._snapshotUpdatedAt||new Date().toISOString()})));
             localStorage.setItem('tce_go_pro_data', JSON.stringify(userProgress));
             localStorage.setItem('tce_go_pro_sessions', JSON.stringify(studySessions));
             localStorage.setItem('tce_master_edital', JSON.stringify(masterEditalData));
@@ -661,7 +670,7 @@
                 localStorage.setItem('tce_master_edital',JSON.stringify(masterEditalData));
                 localStorage.setItem('tce_contests',JSON.stringify(contests));
                 localStorage.setItem('tce_active_contest',activeContest);
-                localStorage.setItem('tce_contest_data_'+activeContest,JSON.stringify(buildCurrentSnapshotForStorage(savedAtLocal)));
+                localStorage.setItem('tce_contest_data_'+activeContest,JSON.stringify(snapshotParaGravar(buildCurrentSnapshotForStorage(savedAtLocal))));
                 recordLocalSave();
             }catch(e){salvouLocal=false;avisarSemEspaco(e);}
             dataRevision++;

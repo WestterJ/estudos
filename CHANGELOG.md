@@ -1,5 +1,11 @@
 # Planejador de Estudos — histórico de versões
 
+## V10.46 — 20/12/2026
+- Preparação para dados ainda menores: o app passa a entender um formato compacto do edital e do progresso (sem repetir disciplina, tópico, prioridade e peso nos dois). Esta versão só LÊ esse formato e continua gravando como antes; a gravação compacta entra na V10.47, depois que todos os aparelhos estiverem nesta versão.
+- Cada aparelho registra na nuvem a versão do app que usa (código aleatório e tipo de aparelho, sem dados pessoais), para conferir quando todos já foram atualizados.
+- O backup exportado continua sempre no formato completo.
+- Restaurar uma versão ficou mais seguro: a marca de restauração passa a ser gravada pelo banco no mesmo passo da restauração (antes havia um intervalo de cerca de 1 segundo em que outro aparelho podia somar os dados dele à versão restaurada).
+
 ## V10.45 — 20/12/2026
 - Dados na nuvem com metade do tamanho: o concurso ativo deixou de ser gravado duas vezes (ia no nível principal e na cópia por concurso). Cada lançamento envia e recebe cerca de metade dos dados de antes.
 - Compatível com aparelhos ainda na versão anterior: eles continuam funcionando; a cópia repetida some na próxima gravação de um aparelho atualizado.

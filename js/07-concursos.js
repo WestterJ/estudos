@@ -113,11 +113,12 @@
         function saveCurrentContestSnapshot(id=activeContest, timestamp=new Date().toISOString()){
           try {
             const snapshot={contestName:contests[id]?.name||id,masterEditalData,userProgress,studySessions,prioritySettings:getPrioritySettings(),disciplineSettings:getDisciplineSettings(),suggestionMode:getSuggestionMode(),deleted:getTombstones(id),_snapshotUpdatedAt:timestamp};
-            localStorage.setItem('tce_contest_data_'+id,JSON.stringify(snapshot));
+            localStorage.setItem('tce_contest_data_'+id,JSON.stringify(snapshotParaGravar(snapshot)));
             return snapshot;
           } catch(e) { console.warn('Não foi possível guardar o snapshot do concurso',id,e); return null; }
         }
         function restoreSnapshotToMemory(snapshot){
+          snapshot=expandirSnapshot(snapshot); // V10.46: aceita o formato compacto
           if(!snapshot || typeof snapshot!=='object') return false;
           if(Array.isArray(snapshot.masterEditalData)) masterEditalData=snapshot.masterEditalData;
           if(Array.isArray(snapshot.userProgress)) userProgress=snapshot.userProgress;

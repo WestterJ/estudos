@@ -98,7 +98,9 @@
                 if(cloudSaveInFlight) return showCustomDialog('Aguarde', 'Ainda sincronizando. Tente de novo em alguns segundos.');
                 const { data, error } = await sbClient.rpc('dados_versoes_restaurar', { p_app: 'estudos', p_id: Number(id) });
                 if(error) throw error;
-                adotarPayloadRestaurado({ ...(data.data || {}), restauradoEm: new Date().toISOString() });
+                // V10.46: o banco já grava a marca junto com a versão; se o relógio deste aparelho estiver adiantado, vale a maior.
+                const agora = new Date().toISOString(), doBanco = String((data.data && data.data.restauradoEm) || '');
+                adotarPayloadRestaurado({ ...(data.data || {}), restauradoEm: doBanco > agora ? doBanco : agora });
                 await syncLatestChangesToCloud(); // grava a marca de restauração na nuvem (a soma de dados iguais não muda nada)
                 showCustomDialog('Versão restaurada', 'Seus dados voltaram para a versão escolhida. A versão anterior ficou guardada na lista.', 'fa-solid fa-clock-rotate-left');
                 carregarVersoes();

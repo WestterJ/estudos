@@ -137,3 +137,42 @@
         }
         if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initSidebar); else initSidebar();
 
+
+        // ===== V10.46 — Formato compacto das cópias por concurso (_formato: 2) =====
+        // Cada cópia de concurso guarda o edital (masterEditalData) e o progresso (userProgress) com os mesmos tópicos.
+        // No formato compacto, o progresso não repete os campos de catálogo iguais aos do edital (disciplina, tópico,
+        // prioridade, peso...) e o edital não guarda a cópia antiga do progresso. Ao ler, expandirSnapshot() remonta
+        // tudo, então o restante do app continua vendo os dois vetores completos. Sem perda: um campo de catálogo só
+        // é omitido no progresso quando é idêntico ao do edital; o progresso de um tópico sem registro próprio fica no edital.
+        // V10.46 só LÊ o formato compacto. A gravação compacta é ligada na V10.47 (ESCRITA_COMPACTA), depois que todos
+        // os aparelhos estiverem na V10.46, porque versões anteriores não sabem remontar.
+        const ESCRITA_COMPACTA = false;
+        const PROGRESSO_CAMPOS = ['completed','hours','questions','reviews','notes','notesUpdatedAt','notesMigrated'];
+        function expandirSnapshot(snap){
+            if(!snap || typeof snap!=='object' || snap._formato!==2) return snap;
+            const master=Array.isArray(snap.masterEditalData)?snap.masterEditalData:[];
+            const porId=new Map(master.map(m=>[String(m&&m.id),m]));
+            const userProgress=(Array.isArray(snap.userProgress)?snap.userProgress:[]).map(p=>{
+                const m=p&&porId.get(String(p.id)); if(!m) return p&&{...p};
+                const base={}; Object.keys(m).forEach(k=>{if(k!=='updatedAt'&&!PROGRESSO_CAMPOS.includes(k))base[k]=m[k];});
+                return {...base,...p};
+            });
+            const {_formato,...resto}=snap;
+            return {...resto,masterEditalData:master.map(m=>m&&{...m}),userProgress};
+        }
+        function compactarSnapshot(snap){
+            if(!snap || typeof snap!=='object' || snap._formato===2) return snap;
+            if(!Array.isArray(snap.masterEditalData) || !Array.isArray(snap.userProgress)) return snap;
+            const porId=new Map(snap.masterEditalData.map(m=>[String(m&&m.id),m]));
+            const comProgresso=new Set(snap.userProgress.filter(p=>p&&porId.has(String(p.id))).map(p=>String(p.id)));
+            const masterEditalData=snap.masterEditalData.map(m=>{
+                if(!m||!comProgresso.has(String(m.id))) return m;
+                const o={}; Object.keys(m).forEach(k=>{if(!PROGRESSO_CAMPOS.includes(k))o[k]=m[k];}); return o;
+            });
+            const userProgress=snap.userProgress.map(p=>{
+                const m=p&&porId.get(String(p.id)); if(!m) return p;
+                const o={}; Object.keys(p).forEach(k=>{if(k==='id'||k==='updatedAt'||PROGRESSO_CAMPOS.includes(k)||JSON.stringify(p[k])!==JSON.stringify(m[k]))o[k]=p[k];}); return o;
+            });
+            return {...snap,_formato:2,masterEditalData,userProgress};
+        }
+        function snapshotParaGravar(snap){ return ESCRITA_COMPACTA ? compactarSnapshot(snap) : snap; }
