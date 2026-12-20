@@ -1,5 +1,10 @@
 # Planejador de Estudos — histórico de versões
 
+## V10.45 — 20/12/2026
+- Dados na nuvem com metade do tamanho: o concurso ativo deixou de ser gravado duas vezes (ia no nível principal e na cópia por concurso). Cada lançamento envia e recebe cerca de metade dos dados de antes.
+- Compatível com aparelhos ainda na versão anterior: eles continuam funcionando; a cópia repetida some na próxima gravação de um aparelho atualizado.
+- A lista de versões guardadas conta os tópicos e sessões a partir da cópia do concurso ativo (ajuste no banco).
+
 ## V10.44 — 20/12/2026
 - Com o app aberto, os lançamentos feitos em outro aparelho passam a aparecer sozinhos (a cada 30 s ou ao voltar para o app). Antes só o horário "Nuvem · agora" era atualizado. A atualização espera se você estiver digitando ou com uma janela aberta.
 - Se o navegador ficar sem espaço, o app avisa (antes o salvamento falhava sem aviso) e continua enviando à nuvem.

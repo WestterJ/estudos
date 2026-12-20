@@ -1,4 +1,4 @@
-# Arquitetura — Planejador de Estudos V10.44
+# Arquitetura — Planejador de Estudos V10.45
 
 O app é uma página estática (GitHub Pages) + Supabase. Não há build nem bundler: o `index.html` carrega arquivos JS comuns, na ordem abaixo.
 
@@ -69,7 +69,7 @@ Os scripts são clássicos (não `type="module"`) e **compartilham o mesmo escop
 
 ## Dados e sincronização (V10.44)
 
-**Na nuvem:** uma linha por usuário em `study_planner_data` (coluna `data`, JSON). Contém `contests`, `activeContest`, `deletedContests`, `contestSnapshots` (um bloco por concurso com `masterEditalData`, `userProgress`, `studySessions`, configurações e `deleted`) e, por compatibilidade, uma cópia do concurso ativo no nível principal. `restauradoEm` marca a última restauração.
+**Na nuvem:** uma linha por usuário em `study_planner_data` (coluna `data`, JSON). Contém `contests`, `activeContest`, `deletedContests`, `contestSnapshots` (um bloco por concurso com `masterEditalData`, `userProgress`, `studySessions`, configurações e `deleted`) e as configurações do concurso ativo no nível principal. Desde a V10.45 a cópia dos dados do concurso ativo (`masterEditalData`, `userProgress`, `studySessions`) não é mais gravada no nível principal; ela ainda é lida, se existir, como compatibilidade com dados antigos. `restauradoEm` marca a última restauração.
 
 **No aparelho:** concurso ativo em `tce_go_pro_data`, `tce_go_pro_sessions` e `tce_master_edital`; cada concurso em `tce_contest_data_<id>`; configurações em `tce_<id>_*`; cópia por conta em `tce_user_snapshot_<uid>` (feita por `auth.js`). Tudo com prefixo `tce_` vai para a cópia por conta.
 

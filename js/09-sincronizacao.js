@@ -39,7 +39,8 @@
         function buildCurrentCloudPayload(timestamp=new Date().toISOString()) {
             const activeSnapshot={contestName:contests[activeContest]?.name||activeContest,masterEditalData,userProgress,studySessions,prioritySettings:getPrioritySettings(),disciplineSettings:getDisciplineSettings(),suggestionMode:getSuggestionMode(),deleted:getTombstones(activeContest),_snapshotUpdatedAt:timestamp};
             try{localStorage.setItem('tce_contest_data_'+activeContest,JSON.stringify(activeSnapshot));}catch(e){avisarSemEspaco(e);}
-            return {userProgress,studySessions,masterEditalData,activeContest,contests:{...contests},deletedContests:getDeletedContestMap(),prioritySettings:getPrioritySettings(),disciplineSettings:getDisciplineSettings(),suggestionMode:getSuggestionMode(),contestSnapshots:collectContestSnapshots()};
+            // V10.45: o concurso ativo vai só em contestSnapshots (antes também ia repetido no nível principal, dobrando o tamanho).
+            return {activeContest,contests:{...contests},deletedContests:getDeletedContestMap(),prioritySettings:getPrioritySettings(),disciplineSettings:getDisciplineSettings(),suggestionMode:getSuggestionMode(),contestSnapshots:collectContestSnapshots()};
         }
 
         // Mescla registros por ID. Para anotações do mesmo tópico, preserva apenas o último texto salvo.
@@ -245,10 +246,12 @@
                 if(!resolvedActive){resolvedActive='concurso-restaurado-'+Date.now();mergedContests[resolvedActive]={name:'Concurso restaurado',board:'',date:''};mergedSnapshots[resolvedActive]={contestName:'Concurso restaurado',masterEditalData:[],userProgress:[],studySessions:[],prioritySettings:{},disciplineSettings:{},suggestionMode:'priority_progress',_snapshotUpdatedAt:new Date().toISOString()};}
             }
             const mergedPayload={...remotePayload,...localPayload,activeContest:resolvedActive,deletedContests:deletedContestMap,contests:mergedContests,contestSnapshots:mergedSnapshots};
-            // Os campos legados do nível principal devem refletir o snapshot mesclado do concurso ativo,
-            // e não uma cópia antiga de um dos dispositivos.
+            // V10.45: os dados do concurso ficam só em contestSnapshots. A cópia antiga do concurso ativo no nível principal
+            // é removida (versões até a V10.44 ainda a gravam; ela some na próxima gravação de um aparelho atualizado).
+            // As configurações (pequenas) continuam no nível principal por compatibilidade.
+            delete mergedPayload.userProgress; delete mergedPayload.studySessions; delete mergedPayload.masterEditalData;
             const activeMerged=mergedSnapshots[resolvedActive];
-            if(activeMerged) Object.assign(mergedPayload,{userProgress:activeMerged.userProgress||[],studySessions:activeMerged.studySessions||[],masterEditalData:activeMerged.masterEditalData||[],prioritySettings:activeMerged.prioritySettings||{},disciplineSettings:activeMerged.disciplineSettings||{},suggestionMode:activeMerged.suggestionMode||'priority_progress'});
+            if(activeMerged) Object.assign(mergedPayload,{prioritySettings:activeMerged.prioritySettings||{},disciplineSettings:activeMerged.disciplineSettings||{},suggestionMode:activeMerged.suggestionMode||'priority_progress'});
             const savedAt=new Date().toISOString();
             const {error:writeError}=await sbClient.from(SB_TABLE).upsert({user_id:uid,data:mergedPayload,updated_at:savedAt},{onConflict:'user_id'});
             if(writeError) throw writeError;
