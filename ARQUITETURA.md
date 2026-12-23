@@ -1,4 +1,4 @@
-# Arquitetura — Planejador de Estudos V10.46
+# Arquitetura — Planejador de Estudos V10.47
 
 O app é uma página estática (GitHub Pages) + Supabase. Não há build nem bundler: o `index.html` carrega arquivos JS comuns, na ordem abaixo.
 
@@ -81,7 +81,7 @@ Os scripts são clássicos (não `type="module"`) e **compartilham o mesmo escop
 - A cada 30 s, ao voltar para a aba e ao focar a janela, `refreshCloudTimestampFromServer()` consulta o horário da nuvem; se for mais novo que o conhecido, baixa e soma, exceto se houver gravação pendente, campo em edição ou janela aberta (tenta no ciclo seguinte).
 - **Restauração:** `dados_versoes_restaurar` + `restauradoEm`. Quando a nuvem tem uma marca mais nova que `tce_restaurado_em`, o aparelho troca seus dados pelos da nuvem (`adotarPayloadRestaurado`) em vez de somar. As duas checagens ficam em `upsertCloudPayloadSafely` e no download.
 
-**Formato compacto (V10.46):** `compactarSnapshot()` e `expandirSnapshot()` em `03-utilitarios.js`. Uma cópia de concurso com `_formato: 2` guarda o progresso sem os campos de catálogo iguais aos do edital e o edital sem a cópia antiga do progresso; toda leitura passa por `expandirSnapshot()` (em `restoreSnapshotToMemory`, na mesclagem e na troca de conta), então o restante do app vê os vetores completos. A gravação compacta depende de `ESCRITA_COMPACTA` (desligada na V10.46, ligada na V10.47). O backup exportado sai sempre completo. `aparelhos` (nível principal) guarda a versão de cada aparelho (`tce_aparelho_id`).
+**Formato compacto (V10.46):** `compactarSnapshot()` e `expandirSnapshot()` em `03-utilitarios.js`. Uma cópia de concurso com `_formato: 2` guarda o progresso sem os campos de catálogo iguais aos do edital e o edital sem a cópia antiga do progresso; toda leitura passa por `expandirSnapshot()` (em `restoreSnapshotToMemory`, na mesclagem e na troca de conta), então o restante do app vê os vetores completos. A gravação compacta depende de `ESCRITA_COMPACTA` (desligada na V10.46, ligada desde a V10.47). Versões até a V10.45 não leem o formato compacto: antes de uma mudança de formato como esta, confira em `aparelhos` que todos os aparelhos já estão numa versão que lê o formato novo. O backup exportado sai sempre completo. `aparelhos` (nível principal) guarda a versão de cada aparelho (`tce_aparelho_id`).
 
 **Backup automático:** gatilho no banco grava em `dados_versoes` (a cada 6 h e quando os dados encolhem mais da metade; 30 dias).
 

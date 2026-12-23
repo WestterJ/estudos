@@ -146,7 +146,7 @@
         // é omitido no progresso quando é idêntico ao do edital; o progresso de um tópico sem registro próprio fica no edital.
         // V10.46 só LÊ o formato compacto. A gravação compacta é ligada na V10.47 (ESCRITA_COMPACTA), depois que todos
         // os aparelhos estiverem na V10.46, porque versões anteriores não sabem remontar.
-        const ESCRITA_COMPACTA = false;
+        const ESCRITA_COMPACTA = true; // ligada na V10.47 (todos os aparelhos já estavam na V10.46 em 23/12/2026)
         const PROGRESSO_CAMPOS = ['completed','hours','questions','reviews','notes','notesUpdatedAt','notesMigrated'];
         function expandirSnapshot(snap){
             if(!snap || typeof snap!=='object' || snap._formato!==2) return snap;

@@ -1,5 +1,10 @@
 # Planejador de Estudos — histórico de versões
 
+## V10.47 — 23/12/2026
+- Dados ainda menores: o edital e o progresso passam a ser gravados no formato compacto (o progresso não repete disciplina, tópico, prioridade e peso iguais aos do edital, e o edital deixa de guardar uma cópia antiga do progresso). Na nuvem, de cerca de 300 KB para cerca de 190 KB; o espaço usado no aparelho também cai.
+- Nada muda nas telas: o app remonta tudo ao ler. O backup exportado continua no formato completo.
+- Publicada depois que todos os aparelhos (Windows e Android) registraram a V10.46, que já sabe ler o formato compacto.
+
 ## V10.46 — 20/12/2026
 - Preparação para dados ainda menores: o app passa a entender um formato compacto do edital e do progresso (sem repetir disciplina, tópico, prioridade e peso nos dois). Esta versão só LÊ esse formato e continua gravando como antes; a gravação compacta entra na V10.47, depois que todos os aparelhos estiverem nesta versão.
 - Cada aparelho registra na nuvem a versão do app que usa (código aleatório e tipo de aparelho, sem dados pessoais), para conferir quando todos já foram atualizados.
